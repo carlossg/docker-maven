@@ -1,6 +1,6 @@
 FROM maven:3.10.2-eclipse-temurin-17 AS maven_upstream
 
-FROM ghcr.io/graalvm/graalvm-community:25i6-25.0.5.1
+FROM ghcr.io/graalvm/graalvm-community:25
 
 RUN microdnf --refresh -y install findutils openssh-clients
 
