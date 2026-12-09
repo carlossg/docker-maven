@@ -6,9 +6,9 @@ param(
 $ErrorActionPreference = 'Stop'
 Install-Module -Name Pester -Force -RequiredVersion 5.6.0
 
-$publishImages = $env:DOCKER_PUSH -eq 'true' -and
-    $env:GITHUB_EVENT_NAME -eq 'push' -and
-    $env:GITHUB_REF -eq 'refs/heads/main'
+$publishImages = $env:DOCKER_PUSH -ceq 'true' -and
+    $env:GITHUB_EVENT_NAME -ceq 'push' -and
+    $env:GITHUB_REF -ceq 'refs/heads/main'
 Write-Host "Running on ref $env:GITHUB_REF (event: $env:GITHUB_EVENT_NAME)"
 Write-Host "Image: $Directory"
 

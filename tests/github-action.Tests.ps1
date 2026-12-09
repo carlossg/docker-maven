@@ -64,6 +64,7 @@ Describe 'Windows image publishing' {
 
     It '<Event> on <Ref> with DOCKER_PUSH=<Push> publishes=<Publish>' -ForEach @(
         @{ Event = 'push'; Ref = 'refs/heads/main'; Push = 'true'; Publish = $true }
+        @{ Event = 'push'; Ref = 'refs/heads/MAIN'; Push = 'true'; Publish = $false }
         @{ Event = 'push'; Ref = 'refs/heads/feature'; Push = 'true'; Publish = $false }
         @{ Event = 'push'; Ref = 'refs/heads/feature/main'; Push = 'true'; Publish = $false }
         @{ Event = 'push'; Ref = 'refs/tags/main'; Push = 'true'; Publish = $false }
