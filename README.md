@@ -104,11 +104,20 @@ Only under `csanchez/maven` and `ghcr.io/carlossg/maven`:
 
 See Docker Hub [`csanchez/maven`](https://hub.docker.com/r/csanchez/maven) for an updated list of tags
 
-* [amazoncorretto-8-windowsservercore-1809](https://github.com/carlossg/docker-maven/blob/main/amazoncorretto-8-windowsservercore/Dockerfile)
-* [amazoncorretto-11-windowsservercore-1809](https://github.com/carlossg/docker-maven/blob/main/amazoncorretto-11-windowsservercore/Dockerfile)
-* [amazoncorretto-17-windowsservercore-1809](https://github.com/carlossg/docker-maven/blob/main/amazoncorretto-17-windowsservercore/Dockerfile)
-* [azulzulu-11-windowsservercore-1809](https://github.com/carlossg/docker-maven/blob/main/azulzulu-11-windowsservercore/Dockerfile)
-* [azulzulu-17-windowsservercore-1809](https://github.com/carlossg/docker-maven/blob/main/azulzulu-17-windowsservercore/Dockerfile)
+* [amazoncorretto-8-windowsservercore-ltsc2025](https://github.com/carlossg/docker-maven/blob/main/amazoncorretto-8-windowsservercore/Dockerfile)
+* [amazoncorretto-11-windowsservercore-ltsc2025](https://github.com/carlossg/docker-maven/blob/main/amazoncorretto-11-windowsservercore/Dockerfile)
+* [amazoncorretto-17-windowsservercore-ltsc2025](https://github.com/carlossg/docker-maven/blob/main/amazoncorretto-17-windowsservercore/Dockerfile)
+* [azulzulu-11-windowsservercore-ltsc2025](https://github.com/carlossg/docker-maven/blob/main/azulzulu-11-windowsservercore/Dockerfile)
+* [azulzulu-17-windowsservercore-ltsc2025](https://github.com/carlossg/docker-maven/blob/main/azulzulu-17-windowsservercore/Dockerfile)
+
+Windows tags use the Maven version from each Dockerfile, followed by the JDK variant
+and Windows base tag. For example, Maven 3.10.2 publishes
+`3.10.2-amazoncorretto-17-windowsservercore-ltsc2025`, with `3.10` and `3` aliases.
+Maven 4 prereleases publish only their full version, for example
+`4.0.0-rc-7-amazoncorretto-17-windowsservercore-ltsc2025`; the source directory's
+`-maven-4` suffix is not part of the image tag. Both Corretto 17 and Zulu 17 have
+Maven 4 variants. Windows workflows publish to Docker Hub only for push events
+on `refs/heads/main`; pull requests and other branches only build and test.
 
 
 # What is Maven?
@@ -350,6 +359,12 @@ or run all the tests with
 ### Windows
 ```powershell
 Get-ChildItem -File -Include "*windows*" | ForEach-Object { Push-Location ; $env:TAG=$_.Name ; Invoke-Pester -Path tests ; Pop-Location }
+```
+
+The publishing gate, tag generation, and Docker failure handling can also be
+tested without a Docker daemon:
+```powershell
+Invoke-Pester -Path tests/github-action.Tests.ps1 -CI
 ```
 
 Bats can be easily installed with `brew install bats-core` on OS X.

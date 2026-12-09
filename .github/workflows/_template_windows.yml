@@ -5,12 +5,27 @@ on:
         required: true
         type: string
 
+env:
+  DOCKER_PUSH: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+
 jobs:
   build:
     runs-on: windows-2025
     steps:
     - name: Check out code
       uses: actions/checkout@v7
+    - name: Log into Docker Hub
+      if: env.DOCKER_PUSH == 'true'
+      env:
+        DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+      shell: pwsh
+      run: |
+        $env:DOCKERHUB_TOKEN | docker login --username csanchez --password-stdin
+        if ($LASTEXITCODE -ne 0) {
+            throw "Docker login failed with exit code $LASTEXITCODE"
+        }
     - name: Build Images
-      run: .\github-action.ps1 ${{ inputs.directory }} ${{ secrets.DOCKERHUB_USERNAME }} ${{ secrets.DOCKERHUB_TOKEN }}
+      env:
+        IMAGE_DIRECTORY: ${{ inputs.directory }}
+      run: .\github-action.ps1 $env:IMAGE_DIRECTORY
       shell: pwsh
