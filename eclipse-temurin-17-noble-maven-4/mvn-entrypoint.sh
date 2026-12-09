@@ -47,4 +47,8 @@ unset MAVEN_CONFIG
 cd "${owd}"
 unset owd
 
+if [ -x /__cacert_entrypoint.sh ]; then
+    exec /__cacert_entrypoint.sh "$@"
+fi
+
 exec "$@"
