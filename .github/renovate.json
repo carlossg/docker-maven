@@ -7,6 +7,10 @@
   "enabledManagers": ["dockerfile"],
   "packageRules": [
     {
+      "matchDatasources": ["docker"],
+      "enabled": false
+    },
+    {
       "matchPackageNames": ["ghcr.io/graalvm/graalvm-community"],
       "matchFileNames": [
         "graalvm-community-25/Dockerfile",
