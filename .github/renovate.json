@@ -1,11 +1,11 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "dependencyDashboard": true,
+  "vulnerabilityAlerts": {
+    "enabled": false
+  },
   "enabledManagers": ["dockerfile"],
   "packageRules": [
-    {
-      "matchDatasources": ["docker"],
-      "enabled": false
-    },
     {
       "matchPackageNames": ["ghcr.io/graalvm/graalvm-community"],
       "matchFileNames": [
