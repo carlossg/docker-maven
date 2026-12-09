@@ -33,6 +33,19 @@ jobs:
       - name: Update submodules
         run: git submodule update --init
 
+      - name: Restore Linux Maven fixture repository
+        id: maven-fixture-cache
+        if: inputs.directory != 'eclipse-temurin-8-alpine'
+        uses: actions/cache/restore@v4
+        with:
+          path: tests/maven-repository
+          # The helper hash includes the annotated dependency-plugin version.
+          # The directory and Dockerfile hashes isolate Maven/JDK image variants.
+          key: >-
+            maven-fixture-${{ runner.os }}-${{ runner.arch }}-${{ inputs.directory }}-${{ hashFiles(format('{0}/Dockerfile', inputs.directory)) }}-${{ hashFiles('tests/pom.xml', 'tests/settings.xml', 'tests/Dockerfile', 'tests/resolve-dependencies.sh') }}
+          restore-keys: |
+            maven-fixture-${{ runner.os }}-${{ runner.arch }}-${{ inputs.directory }}-${{ hashFiles(format('{0}/Dockerfile', inputs.directory)) }}-
+
       # Signing based on https://github.com/actions/starter-workflows/blob/main/ci/docker-publish.yml
 
       # Install the cosign tool except on PR
@@ -50,6 +63,17 @@ jobs:
         run: bats tests
         env:
           TAG: ${{ inputs.directory }}
+
+      - name: Save Linux Maven fixture repository
+        if: >-
+          success() &&
+          inputs.directory != 'eclipse-temurin-8-alpine' &&
+          (github.event_name != 'pull_request' ||
+          github.event.pull_request.head.repo.full_name == github.repository)
+        uses: actions/cache/save@v4
+        with:
+          path: tests/maven-repository
+          key: ${{ steps.maven-fixture-cache.outputs.cache-primary-key }}
 
       # Login against a Docker registry except on PR
       # https://github.com/docker/login-action

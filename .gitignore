@@ -2,6 +2,7 @@
 /tests/.project
 /tests/.settings/
 /tests/target/
+/tests/maven-repository/
 *.tmp
 .idea
 /target/

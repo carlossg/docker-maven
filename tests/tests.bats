@@ -69,9 +69,18 @@ base_image=$(maven_upstream_dir "$SUT_TAG")
 	fi
 	cd $BATS_TEST_DIRNAME
 	local dockerfile="Dockerfile_${SUT_IMAGE}_${SUT_TAG}.tmp"
+	mkdir -p "$BATS_TEST_DIRNAME/maven-repository"
 	sed -e "s/FROM TO_BE_REPLACED/FROM $SUT_IMAGE:$SUT_TAG/" Dockerfile >"${dockerfile}"
 	docker build -t $SUT_TEST_IMAGE:$SUT_TAG -f "${dockerfile}" .
 	rm -f "${dockerfile}"
+	local cache_container
+	cache_container=$(docker create "$SUT_TEST_IMAGE:$SUT_TAG")
+	if ! docker cp "$cache_container:/usr/share/maven/ref/repository/." "$BATS_TEST_DIRNAME/maven-repository/"; then
+		cleanup "$cache_container"
+		return 1
+	fi
+	cleanup "$cache_container"
+	find "$BATS_TEST_DIRNAME/maven-repository" -type f \( -name '*.lastUpdated' -o -name 'resolver-status.properties' \) -delete
 }
 
 @test "$SUT_TAG create test container" {
