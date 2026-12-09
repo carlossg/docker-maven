@@ -19,9 +19,6 @@ on:
       - "!tests/Dockerfile"
       - .github/workflows/_template_windows.yml
 
-env:
-  DOCKER_PUSH: "true"
-
 jobs:
   build:
     uses: ./.github/workflows/_template_windows.yml

@@ -1,52 +1,64 @@
+param(
+    [Parameter(Mandatory)]
+    [string] $Directory
+)
+
+$ErrorActionPreference = 'Stop'
 Install-Module -Name Pester -Force -RequiredVersion 5.6.0
-Write-Host "Starting"
-$dir = $args[0]
-$username = $args[1]
-$password = $args[2]
-$tags = @('3.10.2', '3.9', '3')
 
-# only push from main
-$ref=$env:GITHUB_REF
-$branch=$ref.substring($ref.LastIndexOf("/") +1)
-echo "Running on branch ${branch} (${ref})"
-if($branch -ne 'main') {
-    $env:DOCKER_PUSH=""
+$publishImages = $env:DOCKER_PUSH -ceq 'true' -and
+    $env:GITHUB_EVENT_NAME -ceq 'push' -and
+    $env:GITHUB_REF -ceq 'refs/heads/main'
+Write-Host "Running on ref $env:GITHUB_REF (event: $env:GITHUB_EVENT_NAME)"
+Write-Host "Image: $Directory"
+
+$dockerfile = Get-Content -LiteralPath (Join-Path $PSScriptRoot "$Directory/Dockerfile") -Raw
+$mavenVersion = [regex]::Match($dockerfile, '(?m)^ARG MAVEN_VERSION=(\S+)').Groups[1].Value
+$windowsDockerTag = [regex]::Match($dockerfile, '(?m)^FROM \S+:(\S+)').Groups[1].Value
+if (!$mavenVersion -or !$windowsDockerTag) {
+    throw "Cannot determine Maven version or Windows base tag for $Directory"
 }
 
-Push-Location
-
-Write-Host "Image: $dir"
-
-# TODO manually copied from Dockerfiles
-if(($dir.Contains('amazoncorretto')) -or ($dir.Contains('azulzulu'))) {
-    $windowsDockerTag = 'ltsc2025'
+$versions = @($mavenVersion)
+# Prereleases publish only their full version, matching common.sh.
+if ($mavenVersion -match '^(\d+)\.(\d+)\.\d+$') {
+    $versions += "$($Matches[1]).$($Matches[2])"
+    $versions += $Matches[1]
 }
-if($dir.Contains('eclipse-temurin')) {
-    $windowsDockerTag = '1809'
-}
+$variant = $Directory -replace '-maven-4$', ''
 
-# run tests
-Write-Host "Running tests: $dir"
-Push-Location
-$env:TAG=$dir
-Invoke-Pester -Path tests -CI
-Remove-Item env:\TAG
-Pop-Location
-
-$tags | ForEach-Object {
-    Push-Location $dir
-    $tag = ('csanchez/maven:{0}-{1}-{2}' -f $_,$dir,$windowsDockerTag)
-    Write-Host "Building: $tag"
-    docker build --tag $tag .
-
-    if($env:DOCKER_PUSH -eq 'true') {
-        # docker login with cause a warning which will cause this to fail unless we SilentlyContinue
-        $ErrorActionPreference = 'SilentlyContinue'
-        $password | & docker login --username $username --password-stdin
-        $ErrorActionPreference = 'Stop'
-        Write-Host "Pushing $tag"
-        & docker push $tag
+$previousTag = $env:TAG
+Push-Location $PSScriptRoot
+try {
+    Write-Host "Running tests: $Directory"
+    $env:TAG = $Directory
+    $result = Invoke-Pester -Path tests -CI -PassThru
+    if ($result.FailedCount -gt 0) {
+        throw "Tests failed for $Directory"
     }
+
+    Push-Location $Directory
+    try {
+        foreach ($version in $versions) {
+            $tag = "csanchez/maven:${version}-${variant}-${windowsDockerTag}"
+            Write-Host "Building: $tag"
+            docker build --tag $tag .
+            if ($LASTEXITCODE -ne 0) {
+                throw "Docker build failed for $tag with exit code $LASTEXITCODE"
+            }
+
+            if ($publishImages) {
+                Write-Host "Pushing $tag"
+                docker push $tag
+                if ($LASTEXITCODE -ne 0) {
+                    throw "Docker push failed for $tag with exit code $LASTEXITCODE"
+                }
+            }
+        }
+    } finally {
+        Pop-Location
+    }
+} finally {
+    $env:TAG = $previousTag
     Pop-Location
 }
-Pop-Location
