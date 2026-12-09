@@ -94,6 +94,12 @@ jobs:
           username: ${{ env.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
+      - name: Select supported publish platforms
+        id: platforms
+        run: python3 tests/base_image_platforms.py "$DIRECTORY/Dockerfile" >> "$GITHUB_OUTPUT"
+        env:
+          DIRECTORY: ${{ inputs.directory }}
+
       # Extract metadata (tags, labels) for Docker
       # https://github.com/docker/metadata-action
       - name: Extract Docker metadata
@@ -122,7 +128,7 @@ jobs:
         uses: docker/build-push-action@v7
         if: github.event_name != 'pull_request' # TODO
         with:
-          platforms: linux/amd64,linux/arm64
+          platforms: ${{ steps.platforms.outputs.platforms }}
           context: ${{ inputs.directory }}
           push: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
           tags: |
