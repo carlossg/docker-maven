@@ -1,6 +1,6 @@
 FROM maven:3.10.2-eclipse-temurin-17 AS maven_upstream
 
-FROM azul/zulu-openjdk:17
+FROM azul/zulu-openjdk:27
 
 RUN apt-get update \
   && apt-get install -y ca-certificates curl openssh-client --no-install-recommends \
