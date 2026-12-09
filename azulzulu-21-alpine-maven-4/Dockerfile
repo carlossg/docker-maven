@@ -1,6 +1,6 @@
 FROM maven:4.0.0-rc-7-eclipse-temurin-17 AS maven_upstream
 
-FROM azul/zulu-openjdk-alpine:21
+FROM azul/zulu-openjdk-alpine:27
 
 RUN apk add --no-cache bash procps curl tar openssh-client
 
