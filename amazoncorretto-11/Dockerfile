@@ -1,7 +1,7 @@
 FROM maven:3.10.2-eclipse-temurin-17 AS maven_upstream
 
 # EXTRA_TAG_SUFFIXES=al2023
-FROM amazoncorretto:11-al2023
+FROM amazoncorretto:27-al2023
 
 RUN yum install -y tar which gzip # TODO remove
 RUN yum install -y openssh-clients findutils

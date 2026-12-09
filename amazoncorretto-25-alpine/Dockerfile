@@ -1,6 +1,6 @@
 FROM maven:3.10.2-eclipse-temurin-17 AS maven_upstream
 
-FROM amazoncorretto:25-alpine
+FROM amazoncorretto:27-alpine
 
 RUN apk add --no-cache bash openssh-client
 
