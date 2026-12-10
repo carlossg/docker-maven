@@ -36,6 +36,10 @@ RATE_LIMIT_PATTERN='429 Too Many Requests|toomanyrequests|Status: 429|status cod
 function retry_on_rate_limit {
     local attempts=${RETRY_RATE_LIMIT_ATTEMPTS:-5}
     local delay=${RETRY_RATE_LIMIT_DELAY:-60}
+    if [[ ! $attempts =~ ^[0-9]+$ ]]; then
+        echo "RETRY_RATE_LIMIT_ATTEMPTS must be a non-negative integer" >&2
+        return 2
+    fi
     local i out rc
 
     for ((i=1; ; i++)); do
