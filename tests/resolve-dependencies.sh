@@ -2,7 +2,7 @@
 set -eu
 
 # renovate: datasource=maven packageName=org.apache.maven.plugins:maven-dependency-plugin
-MAVEN_DEPENDENCY_PLUGIN_VERSION=3.8.1
+MAVEN_DEPENDENCY_PLUGIN_VERSION=3.11.0
 
 goal="org.apache.maven.plugins:maven-dependency-plugin:${MAVEN_DEPENDENCY_PLUGIN_VERSION}:resolve"
 if output=$(mvn -o -B "$@" "$goal" 2>&1); then

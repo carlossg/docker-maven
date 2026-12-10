@@ -2,7 +2,7 @@
 
 setup() {
     # renovate: datasource=maven packageName=org.apache.maven.plugins:maven-dependency-plugin
-    MAVEN_DEPENDENCY_PLUGIN_VERSION=3.8.1
+    MAVEN_DEPENDENCY_PLUGIN_VERSION=3.11.0
 
     export RESOLVE_TEST_STATE="$BATS_TEST_TMPDIR"
     export RESOLVE_TEST_OFFLINE_MODE=success
