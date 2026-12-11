@@ -128,7 +128,7 @@ base_image=$(maven_upstream_dir "$SUT_TAG")
 	if [ "$SUT_TAG" == "eclipse-temurin-8-alpine" ]; then
 		return
 	fi
-	run bash -c "docker run --rm $SUT_TEST_IMAGE:$SUT_TAG mvn -B archetype:generate -DgroupId=bats-testing -DartifactId=bats-test-project -DarchetypeArtifactId=maven-archetype-quickstart"
+	run docker run --rm $SUT_TEST_IMAGE:$SUT_TAG mvn -B -f /tmp/pom.xml archetype:generate -DgroupId=bats-testing -DartifactId=bats-test-project -DarchetypeArtifactId=maven-archetype-quickstart -DoutputDirectory=/tmp -DinteractiveMode=false
 	assert_success
 }
 
