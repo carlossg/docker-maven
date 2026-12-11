@@ -36,7 +36,7 @@ jobs:
       - name: Restore Linux Maven fixture repository
         id: maven-fixture-cache
         if: inputs.directory != 'eclipse-temurin-8-alpine'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: tests/maven-repository
           # The helper hash includes the annotated dependency-plugin version.
@@ -70,7 +70,7 @@ jobs:
           inputs.directory != 'eclipse-temurin-8-alpine' &&
           (github.event_name != 'pull_request' ||
           github.event.pull_request.head.repo.full_name == github.repository)
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: tests/maven-repository
           key: ${{ steps.maven-fixture-cache.outputs.cache-primary-key }}
