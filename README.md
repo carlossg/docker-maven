@@ -111,8 +111,8 @@ See Docker Hub [`csanchez/maven`](https://hub.docker.com/r/csanchez/maven) for a
 * [azulzulu-17-windowsservercore-ltsc2025](https://github.com/carlossg/docker-maven/blob/main/azulzulu-17-windowsservercore/Dockerfile)
 
 Windows tags use the Maven version from each Dockerfile, followed by the JDK variant
-and Windows base tag. For example, Maven 3.10.2 publishes
-`3.10.2-amazoncorretto-17-windowsservercore-ltsc2025`, with `3.10` and `3` aliases.
+and Windows base tag. For example, Maven 3.10.3 publishes
+`3.10.3-amazoncorretto-17-windowsservercore-ltsc2025`, with `3.10` and `3` aliases.
 Maven 4 prereleases publish only their full version, for example
 `4.0.0-rc-7-amazoncorretto-17-windowsservercore-ltsc2025`; the source directory's
 `-maven-4` suffix is not part of the image tag. Both Corretto 17 and Zulu 17 have
@@ -396,7 +396,7 @@ Run `update-maven-version.sh` to automatically update all files to the latest Ma
 
 Or target a specific version:
 
-    ./update-maven-version.sh 3.10.2
+    ./update-maven-version.sh 3.10.3
 
 The script will:
 * Replace all version references across Dockerfiles and scripts
