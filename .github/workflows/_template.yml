@@ -39,12 +39,20 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: tests/maven-repository
-          # The helper hash includes the annotated dependency-plugin version.
-          # The directory and Dockerfile hashes isolate Maven/JDK image variants.
+          # Cache v2 covers project, lifecycle, and archetype artifacts.
+          # Directory and Dockerfile hashes isolate Maven/JDK image variants.
           key: >-
-            maven-fixture-${{ runner.os }}-${{ runner.arch }}-${{ inputs.directory }}-${{ hashFiles(format('{0}/Dockerfile', inputs.directory)) }}-${{ hashFiles('tests/pom.xml', 'tests/settings.xml', 'tests/Dockerfile', 'tests/resolve-dependencies.sh') }}
-          restore-keys: |
-            maven-fixture-${{ runner.os }}-${{ runner.arch }}-${{ inputs.directory }}-${{ hashFiles(format('{0}/Dockerfile', inputs.directory)) }}-
+            ${{ format(
+              'maven-fixture-v2-{0}-{1}-{2}-{3}-{4}',
+              runner.os, runner.arch, inputs.directory,
+              hashFiles(format('{0}/Dockerfile', inputs.directory)),
+              hashFiles('tests/pom.xml', 'tests/settings.xml', 'tests/Dockerfile',
+              'tests/tests.bats', 'tests/resolve-dependencies.sh')) }}
+          restore-keys: >-
+            ${{ format(
+              'maven-fixture-v2-{0}-{1}-{2}-{3}-',
+              runner.os, runner.arch, inputs.directory,
+              hashFiles(format('{0}/Dockerfile', inputs.directory))) }}
 
       # Signing based on https://github.com/actions/starter-workflows/blob/main/ci/docker-publish.yml
 

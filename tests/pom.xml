@@ -19,6 +19,18 @@
         </dependency>
     </dependencies>
     <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-archetype-plugin</artifactId>
+                <!-- renovate: datasource=maven packageName=org.apache.maven.plugins:maven-archetype-plugin -->
+                <version>3.4.1</version>
+                <configuration>
+                    <!-- renovate: datasource=maven packageName=org.apache.maven.archetypes:maven-archetype-quickstart -->
+                    <archetypeVersion>1.5</archetypeVersion>
+                </configuration>
+            </plugin>
+        </plugins>
         <pluginManagement>
             <plugins>
                 <plugin>
