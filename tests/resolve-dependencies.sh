@@ -2,7 +2,7 @@
 set -eu
 
 maven_goals() {
-    mvn "$@" install archetype:generate \
+    mvn "$@" install dependency:get archetype:generate \
         -DgroupId=bats-testing \
         -DartifactId=bats-test-project \
         -DarchetypeArtifactId=maven-archetype-quickstart \

@@ -9,6 +9,8 @@
     <properties>
         <maven.compiler.source>8</maven.compiler.source>
         <maven.compiler.target>8</maven.compiler.target>
+        <!-- renovate: datasource=maven packageName=org.apache.maven.archetypes:maven-archetype-quickstart -->
+        <maven-archetype-quickstart.version>1.5</maven-archetype-quickstart.version>
     </properties>
 
     <dependencies>
@@ -25,8 +27,15 @@
                 <artifactId>maven-archetype-plugin</artifactId>
                 <version>3.4.1</version>
                 <configuration>
-                    <!-- renovate: datasource=maven packageName=org.apache.maven.archetypes:maven-archetype-quickstart -->
-                    <archetypeVersion>1.5</archetypeVersion>
+                    <archetypeVersion>${maven-archetype-quickstart.version}</archetypeVersion>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.8.1</version>
+                <configuration>
+                    <artifact>org.apache.maven.archetypes:maven-archetype-quickstart:${maven-archetype-quickstart.version}</artifact>
                 </configuration>
             </plugin>
         </plugins>

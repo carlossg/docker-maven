@@ -79,7 +79,7 @@ EOF
     [ "$(cat "$RESOLVE_TEST_STATE/call")" -eq 1 ]
     [ "$(cat "$RESOLVE_TEST_STATE/args-1")" = "$(printf '%s\n' \
         -o -B -f 'fixture path/pom.xml' -s settings.xml \
-        install archetype:generate \
+        install dependency:get archetype:generate \
         -DgroupId=bats-testing \
         -DartifactId=bats-test-project \
         -DarchetypeArtifactId=maven-archetype-quickstart \
@@ -122,7 +122,7 @@ assert_throttling_recovery() {
     [ "$(cat "$RESOLVE_TEST_STATE/delays")" = 60 ]
     [ "$(cat "$RESOLVE_TEST_STATE/args-3")" = "$(printf '%s\n' \
         -B -U -f pom.xml -s settings.xml \
-        install archetype:generate \
+        install dependency:get archetype:generate \
         -DgroupId=bats-testing \
         -DartifactId=bats-test-project \
         -DarchetypeArtifactId=maven-archetype-quickstart \
