@@ -33,26 +33,24 @@ jobs:
       - name: Update submodules
         run: git submodule update --init
 
+      - name: Determine Maven version
+        id: maven-version
+        if: inputs.directory != 'eclipse-temurin-8-alpine'
+        env:
+          IMAGE_DIRECTORY: ${{ inputs.directory }}
+        run: |
+          version=$(sh tests/maven-version.sh "$IMAGE_DIRECTORY/Dockerfile")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
       - name: Restore Linux Maven fixture repository
         id: maven-fixture-cache
         if: inputs.directory != 'eclipse-temurin-8-alpine'
         uses: actions/cache/restore@v4
         with:
           path: tests/maven-repository
-          # Cache v2 covers project, lifecycle, and archetype artifacts.
-          # Directory and Dockerfile hashes isolate Maven/JDK image variants.
-          key: >-
-            ${{ format(
-              'maven-fixture-v2-{0}-{1}-{2}-{3}-{4}',
-              runner.os, runner.arch, inputs.directory,
-              hashFiles(format('{0}/Dockerfile', inputs.directory)),
-              hashFiles('tests/pom.xml', 'tests/settings.xml', 'tests/Dockerfile',
-              'tests/tests.bats', 'tests/resolve-dependencies.sh')) }}
+          key: maven-fixture-v3-${{ steps.maven-version.outputs.version }}-${{ hashFiles('tests/pom.xml', 'tests/settings.xml', 'tests/resolve-dependencies.sh') }}
           restore-keys: >-
-            ${{ format(
-              'maven-fixture-v2-{0}-{1}-{2}-{3}-',
-              runner.os, runner.arch, inputs.directory,
-              hashFiles(format('{0}/Dockerfile', inputs.directory))) }}
+            maven-fixture-v3-${{ steps.maven-version.outputs.version }}-
 
       # Signing based on https://github.com/actions/starter-workflows/blob/main/ci/docker-publish.yml
 
