@@ -102,6 +102,7 @@ jobs:
 
       - name: Select supported publish platforms
         id: platforms
+        if: github.event_name != 'pull_request'
         run: python3 tests/base_image_platforms.py "$DIRECTORY/Dockerfile" >> "$GITHUB_OUTPUT"
         env:
           DIRECTORY: ${{ inputs.directory }}
