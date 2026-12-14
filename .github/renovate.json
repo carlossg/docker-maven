@@ -10,9 +10,9 @@
   "customManagers": [
     {
       "customType": "regex",
-      "fileMatch": [
-        "^tests/resolve-dependencies\\.(sh|bats)$",
-        "^README\\.md$"
+      "managerFilePatterns": [
+        "/^tests/resolve-dependencies\\.(sh|bats)$/",
+        "/^README\\.md$/"
       ],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) packageName=(?<depName>\\S+)\\s+(?:ARG )?\\w+=\"?(?<currentValue>[a-zA-Z0-9.-]+)\"?"
