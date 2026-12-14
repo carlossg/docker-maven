@@ -1,17 +1,12 @@
 #!/bin/sh
 set -eu
 
-# renovate: datasource=maven packageName=org.apache.maven.plugins:maven-dependency-plugin
-MAVEN_DEPENDENCY_PLUGIN_VERSION=3.8.1
-
-goal="org.apache.maven.plugins:maven-dependency-plugin:${MAVEN_DEPENDENCY_PLUGIN_VERSION}:resolve"
-
 maven_goals() {
-    mvn "$@" "$goal" install archetype:generate \
+    mvn "$@" install archetype:generate \
         -DgroupId=bats-testing \
         -DartifactId=bats-test-project \
         -DarchetypeArtifactId=maven-archetype-quickstart \
-        -DoutputDirectory=/tmp \
+        -DoutputDirectory=/tmp/maven-fixture-projects \
         -DinteractiveMode=false
 }
 
