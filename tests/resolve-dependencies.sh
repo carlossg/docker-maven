@@ -1,11 +1,16 @@
 #!/bin/sh
 set -eu
 
-# renovate: datasource=maven packageName=org.apache.maven.plugins:maven-dependency-plugin
-MAVEN_DEPENDENCY_PLUGIN_VERSION=3.11.0
+maven_goals() {
+    mvn "$@" install dependency:get archetype:generate \
+        -DgroupId=bats-testing \
+        -DartifactId=bats-test-project \
+        -DarchetypeArtifactId=maven-archetype-quickstart \
+        -DoutputDirectory=/tmp/maven-fixture-projects \
+        -DinteractiveMode=false
+}
 
-goal="org.apache.maven.plugins:maven-dependency-plugin:${MAVEN_DEPENDENCY_PLUGIN_VERSION}:resolve"
-if output=$(mvn -o -B "$@" "$goal" 2>&1); then
+if output=$(maven_goals -o -B "$@" 2>&1); then
     printf '%s\n' "$output"
     exit 0
 else
@@ -23,7 +28,7 @@ printf 'Maven fixture repository is incomplete; resolving dependencies online.\n
 
 attempt=1
 while :; do
-    if output=$(mvn -B "$@" "$goal" 2>&1); then
+    if output=$(maven_goals -B "$@" 2>&1); then
         printf '%s\n' "$output"
         exit 0
     else

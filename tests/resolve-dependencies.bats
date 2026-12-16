@@ -1,9 +1,6 @@
 #!/usr/bin/env bats
 
 setup() {
-    # renovate: datasource=maven packageName=org.apache.maven.plugins:maven-dependency-plugin
-    MAVEN_DEPENDENCY_PLUGIN_VERSION=3.11.0
-
     export RESOLVE_TEST_STATE="$BATS_TEST_TMPDIR"
     export RESOLVE_TEST_OFFLINE_MODE=success
     export RESOLVE_TEST_OFFLINE_STATUS=44
@@ -82,7 +79,12 @@ EOF
     [ "$(cat "$RESOLVE_TEST_STATE/call")" -eq 1 ]
     [ "$(cat "$RESOLVE_TEST_STATE/args-1")" = "$(printf '%s\n' \
         -o -B -f 'fixture path/pom.xml' -s settings.xml \
-        "org.apache.maven.plugins:maven-dependency-plugin:${MAVEN_DEPENDENCY_PLUGIN_VERSION}:resolve")" ]
+        install dependency:get archetype:generate \
+        -DgroupId=bats-testing \
+        -DartifactId=bats-test-project \
+        -DarchetypeArtifactId=maven-archetype-quickstart \
+        -DoutputDirectory=/tmp/maven-fixture-projects \
+        -DinteractiveMode=false)" ]
     [ ! -e "$RESOLVE_TEST_STATE/online-attempt" ]
     [ ! -e "$RESOLVE_TEST_STATE/delays" ]
 }
@@ -120,7 +122,12 @@ assert_throttling_recovery() {
     [ "$(cat "$RESOLVE_TEST_STATE/delays")" = 60 ]
     [ "$(cat "$RESOLVE_TEST_STATE/args-3")" = "$(printf '%s\n' \
         -B -U -f pom.xml -s settings.xml \
-        "org.apache.maven.plugins:maven-dependency-plugin:${MAVEN_DEPENDENCY_PLUGIN_VERSION}:resolve")" ]
+        install dependency:get archetype:generate \
+        -DgroupId=bats-testing \
+        -DartifactId=bats-test-project \
+        -DarchetypeArtifactId=maven-archetype-quickstart \
+        -DoutputDirectory=/tmp/maven-fixture-projects \
+        -DinteractiveMode=false)" ]
     [[ "$output" == *"$RESOLVE_TEST_ERROR"* ]]
     [[ "$output" == *'BUILD SUCCESS'* ]]
 }
